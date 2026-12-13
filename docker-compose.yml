@@ -1,0 +1,16 @@
+services:
+  postgresql:
+    image: postgres:14.12
+    container_name: postgresql
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: home_energy_tracker
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./docker/postgresql/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - db-data:/var/lib/postgresql/data
+volumes:
+  db-data:
