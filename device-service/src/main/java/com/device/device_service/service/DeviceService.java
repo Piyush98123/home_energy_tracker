@@ -26,10 +26,10 @@ public class DeviceService {
 
     public DeviceDto createDevice(DeviceDto input) {
         Device device = new Device();
-        device.setName(input.getName());
-        device.setDeviceType(input.getType());
-        device.setLocation(input.getLocation());
-        device.setUserId(input.getUserId());
+        device.setName(input.name());
+        device.setDeviceType(input.type());
+        device.setLocation(input.location());
+        device.setUserId(input.userId());
 
         final Device savedDevice = deviceRepository.save(device);
         return mapToDto(savedDevice);
@@ -40,10 +40,10 @@ public class DeviceService {
                 .orElseThrow(() ->
                         new DeviceNotFoundException("Device not found with id " + id));
 
-        existing.setName(input.getName());
-        existing.setDeviceType(input.getType());
-        existing.setLocation(input.getLocation());
-        existing.setUserId(input.getUserId());
+        existing.setName(input.name());
+        existing.setDeviceType(input.type());
+        existing.setLocation(input.location());
+        existing.setUserId(input.userId());
 
         final Device updatedDevice = deviceRepository.save(existing);
         return mapToDto(updatedDevice);
@@ -65,13 +65,13 @@ public class DeviceService {
 
 
     private DeviceDto mapToDto(Device device) {
-        DeviceDto dto = new DeviceDto();
-        dto.setId(device.getId());
-        dto.setName(device.getName());
-        dto.setType(device.getDeviceType());
-        dto.setLocation(device.getLocation());
-        dto.setUserId(device.getUserId());
-        return dto;
+        return new DeviceDto(
+                device.getId(),
+                device.getName(),
+                device.getDeviceType(),
+                device.getLocation(),
+                device.getUserId()
+        );
     }
 
 }
