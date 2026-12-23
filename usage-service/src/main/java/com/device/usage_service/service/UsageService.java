@@ -76,14 +76,15 @@ public class UsageService {
         // Here you can add logic to perform a scheduled task,
         final Instant now = Instant.now();
         final Instant oneHourAgo = now.minusSeconds(3600);
+
         String fluxQuery = String.format("""
-                from(bucket: "%s")
-                |> range(start: time(v: %s), stop: time(v:%s))
-                |> filter(fn: (r) => r._measurement == "energy_usage")
-                |> filter(fn: (r) => r._field == "energyConsumed")
-                |> group(columns: ["deviceId"])
-                |> sum(column: "_value")
-                """, influxBucket, oneHourAgo.toString(), now.toString());
+        from(bucket: "%s")
+          |> range(start: time(v: "%s"), stop: time(v: "%s"))
+          |> filter(fn: (r) => r["_measurement"] == "energy_usage")
+          |> filter(fn: (r) => r["_field"] == "energyConsumed")
+          |> group(columns: ["deviceId"])
+          |> sum(column: "_value")
+        """, influxBucket, oneHourAgo.toString(), now);
 
         QueryApi queryApi = influxDBClient.getQueryApi();
         List< FluxTable> tables = queryApi.query(fluxQuery, influxOrg);
@@ -142,10 +143,10 @@ public class UsageService {
         // check threadsholds against aggregated energy consumption
         List<Long> alertUsers = new ArrayList<>(userThresholds.keySet());
         for(Long userId: alertUsers){
-            double totalEnergyConsumed = userEnergyConsumption.get(userId).stream()
+            double totalEnergyConsumed = Double.parseDouble(String.format("%.2f", userEnergyConsumption.get(userId).stream()
                     .mapToDouble(DeviceEnergy::getEnergyConsume)
-                    .sum();
-            double threshold = userThresholds.get(userId);
+                    .sum()));
+            double threshold = Double.parseDouble(String.format("%.2f", userThresholds.get(userId)));
             if(totalEnergyConsumed > threshold){
                 log.warn("User {} has exceeded energy consumption threshold. Total consumed: {}, Threshold: {}", userId, totalEnergyConsumed, threshold);
                 // Here you can add logic to send an alert to the user, e.g., via email
