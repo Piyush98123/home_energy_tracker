@@ -44,7 +44,7 @@ public class ContinuousDataSimulation implements CommandLineRunner {
 
     private EnergyUsageDto generateMockData() {
         EnergyUsageDto mockData =  EnergyUsageDto.builder()
-                .deviceId(random.nextLong(1,6))
+                .deviceId(random.nextLong(1,200))
                 .timestamp(Instant.now())
                 .energyUsage(Math.round(random.nextDouble(0.0, 2.0)*100.0)/100.0)
                 .build();

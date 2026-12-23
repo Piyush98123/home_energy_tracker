@@ -4,6 +4,7 @@ import com.device.usage_service.client.DeviceClient;
 import com.device.usage_service.client.UserClient;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.web.service.registry.ImportHttpServices;
 
 @SpringBootApplication
@@ -16,7 +17,7 @@ import org.springframework.web.service.registry.ImportHttpServices;
 		group = "user",
 		types = UserClient.class
 )
-
+@EnableScheduling
 public class UsageServiceApplication {
 
 	public static void main(String[] args) {

@@ -6,6 +6,6 @@ import org.springframework.web.service.annotation.GetExchange;
 
 public interface DeviceClient {
 
-    @GetExchange("/api/v1/device/{Id}")
+    @GetExchange("/api/v1/device/{id}")
     DeviceDto getDeviceById(@PathVariable("id") Long Id);
 }
