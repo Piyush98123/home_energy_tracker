@@ -1,3 +1,4 @@
+
 # Home Energy Tracker
 
 A Java 17 and Spring Boot microservice application for registering users and devices, ingesting energy readings, tracking consumption, generating energy-saving insights, and notifying users when their usage exceeds a configured threshold.
