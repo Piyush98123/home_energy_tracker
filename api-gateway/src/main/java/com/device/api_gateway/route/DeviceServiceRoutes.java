@@ -2,6 +2,7 @@ package com.device.api_gateway.route;
 
 import org.springframework.cloud.gateway.server.mvc.filter.CircuitBreakerFilterFunctions;
 import org.springframework.cloud.gateway.server.mvc.handler.GatewayRouterFunctions;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -19,10 +20,13 @@ import static org.springframework.cloud.gateway.server.mvc.handler.HandlerFuncti
 @Configuration
 public class DeviceServiceRoutes {
 
+    @Value("${services.device.url:http://localhost:8081}")
+    private String deviceServiceUrl;
+
     @Bean
     public RouterFunction<ServerResponse> deviceRoutes(){
         return route("device-service").route(RequestPredicates.path("/api/v1/device/**"),http())
-                .before(uri("http://localhost:8081"))
+                .before(uri(deviceServiceUrl))
                 .filter(CircuitBreakerFilterFunctions.circuitBreaker("deviceServiceCircuitBreaker", URI.create("forward:/deviceFallbackRoute")))
                 .build();
     }
@@ -38,7 +42,7 @@ public class DeviceServiceRoutes {
     public RouterFunction<ServerResponse> deviceServiceApiDocsRoute(){
         return GatewayRouterFunctions.route("device-service-api-docs")
                 .route(RequestPredicates.path("/docs/device-service/v3/api-docs"), http())
-                .before(uri("http://localhost:8081"))
+                .before(uri(deviceServiceUrl))
                 .filter(setPath("/v3/api-docs")).build();
     }
 

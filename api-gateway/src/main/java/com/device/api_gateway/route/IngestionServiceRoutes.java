@@ -2,6 +2,7 @@ package com.device.api_gateway.route;
 
 import org.springframework.cloud.gateway.server.mvc.filter.CircuitBreakerFilterFunctions;
 import org.springframework.cloud.gateway.server.mvc.handler.GatewayRouterFunctions;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -19,10 +20,13 @@ import static org.springframework.cloud.gateway.server.mvc.handler.HandlerFuncti
 @Configuration
 public class IngestionServiceRoutes {
 
+    @Value("${services.ingestion.url:http://localhost:8082}")
+    private String ingestionServiceUrl;
+
     @Bean
     public RouterFunction<ServerResponse> ingestionRoutes(){
         return route("ingestion-service").route(RequestPredicates.path("/api/v1/ingestion/**"),http())
-                .before(uri("http://localhost:8082"))
+                .before(uri(ingestionServiceUrl))
                 .filter(CircuitBreakerFilterFunctions.circuitBreaker("ingestionServiceCircuitBreaker", URI.create("forward:/ingestionFallbackRoute")))
                 .build();
     }
@@ -38,7 +42,7 @@ public class IngestionServiceRoutes {
     public RouterFunction<ServerResponse> ingestionServiceApiDocsRoute(){
         return GatewayRouterFunctions.route("ingestion-service-api-docs")
                 .route(RequestPredicates.path("/docs/ingestion-service/v3/api-docs"), http())
-                .before(uri("http://localhost:8082"))
+                .before(uri(ingestionServiceUrl))
                 .filter(setPath("/v3/api-docs")).build();
     }
 

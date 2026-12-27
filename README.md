@@ -29,7 +29,7 @@ flowchart TD
     Gateway --> Device
     Gateway --> Ingestion
     Gateway --> Insight
-    Client -. "Usage API is called directly" .-> Usage
+    Gateway --> Usage
 
     User <--> Postgres
     Device <--> Postgres
@@ -65,7 +65,7 @@ flowchart TD
 
 | Service | Port | Responsibility and primary API |
 | --- | ---: | --- |
-| **API Gateway** | 9000 | Routes device, user, ingestion, and insight requests to their services. Each route has a service-unavailable fallback. Usage requests currently go directly to the Usage Service. |
+| **API Gateway** | 9000 | Routes device, user, ingestion, usage, and insight requests to their services. Each route has a service-unavailable fallback. |
 | **User Service** | 8080 | Creates, reads, updates, and deletes users, including email, alerting flag, and energy alert threshold. API base: `/api/v1/user` (`POST /`, `GET /{id}`, `PUT /{id}`, `DELETE /{id}`). The current usage threshold job compares the threshold but does not check the alerting flag. |
 | **Device Service** | 8081 | Creates, reads, updates, and deletes devices, associates them with user IDs, and lists a user's devices. API base: `/api/v1/device` (`POST /create`, `GET /{id}`, `PUT /{id}`, `DELETE /{id}`, `GET /user/{userId}`). |
 | **Ingestion Service** | 8082 | Accepts energy readings at `POST /api/v1/ingestion` and publishes them to `energy-usage-topic`. It also has a scheduled mock-data simulator that submits ten readings every five seconds. |
@@ -94,6 +94,10 @@ The Compose file exposes PostgreSQL on host port `5433`, Kafka's host listener o
 Ollama is not included in Compose. To use the Insight Service, run Ollama separately and make its configured `deepseek-coder` model available; model auto-pulling is disabled.
 
 Each service is an independent Maven project; there is no root Maven reactor. Run tests from the service directory with `mvn test` (the User Service also includes `./mvnw test`). Start a service with `mvn spring-boot:run` from its module directory.
+
+## AWS deployment
+
+See [deployment.md](deployment.md) for the Docker, ECR, and EC2 deployment steps, including image builds, runtime configuration, AWS networking, and service startup.
 
 Key implementation areas:
 
