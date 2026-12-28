@@ -1,0 +1,46 @@
+name: Docker Image CI
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: 1. Checkout Code
+      uses: actions/checkout@v4
+
+    - name: 2. Setup Java
+      uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: '17'
+
+    - name: 3. Build jar
+      run: ./mvnw clean package -DskipTests
+
+    - name: 4. Login to Docker Hub
+      run: docker login -u "${{secrets.DOCKER_USERNAME}}" --password-stdin
+
+    - name: 5. Build Docker image
+      run: docker build -t ${{secrets.DOCKER_USERNAME}}/spring-boot-home-energy-tracker:latest
+
+    - name: 6. Push image to Docker Hub
+      run: docker push ${{secrets.DOCKER_USERNAME}}/spring-boot-home-energy-tracker:latest
+
+    - name: 7. SSH and deploy to EC2
+      uses: appleboy/ssh-actions@v1
+      with:
+        host: ${{secrets.EC2_HOST}}
+        username: ${{secrets.EC2_USER}}
+        key: ${{secrets.EC2_SSH_KEY}}
+        script: | 
+          docker stop spring-boot-home-energy-tracker || true
+          docker rm spring-boot-home-energy-tracker || true
+          docker pull ${{secrets.DOCKER_USERNAME}}/spring-boot-home-energy-tracker:latest || true
+          docker run -d --name spring-boot-home-energy-tracker -p 8080:8080 ${{secrets.DOCKER_USERNAME}}/spring-boot-home-energy-tracker:latest
+          
+        
