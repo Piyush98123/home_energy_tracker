@@ -38,7 +38,7 @@ jobs:
       run: docker push ${{secrets.DOCKERHUB_USERNAME}}/spring-boot-home-energy-tracker:latest
 
     - name: 7. SSH and deploy to EC2
-      uses: appleboy/ssh-actions@v1
+      uses: appleboy/ssh-action@v1.2.0
       with:
         host: ${{secrets.EC2_HOST}}
         username: ${{secrets.EC2_USER}}
