@@ -95,6 +95,25 @@ Ollama is not included in Compose. To use the Insight Service, run Ollama separa
 
 Each service is an independent Maven project; there is no root Maven reactor. Run tests from the service directory with `mvn test` (the User Service also includes `./mvnw test`). Start a service with `mvn spring-boot:run` from its module directory.
 
+## GitHub Actions Docker deployment
+
+`.github/workflows/docker-image.yml` runs on every push to `main`. It builds and deploys **only the User Service**; it is separate from the seven-service AWS/ECR Compose deployment described in [deployment.md](deployment.md).
+
+The workflow steps are:
+
+1. Check out the repository and install Java 17.
+2. From `user-service/`, run `./mvnw clean package -DskipTests` to create the service JAR. Tests are intentionally skipped in this workflow.
+3. Log in to Docker Hub with `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`.
+4. Build the root `Dockerfile` with `SERVICE=user-service`, tagging the image as `<Docker Hub username>/spring-boot-home-energy-tracker:latest`.
+5. Push that image to Docker Hub.
+6. Connect to EC2 over SSH using `EC2_HOST`, `EC2_USER`, and `EC2_SSH_KEY`; pull the image, remove any existing container with the same name, and start the new container with host port `8080` mapped to container port `8080`.
+
+Configure these five repository Actions secrets before enabling the workflow: `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` (a Docker Hub access token), `EC2_HOST`, `EC2_USER`, and `EC2_SSH_KEY` (the private key corresponding to a key authorized on EC2). EC2 must have Docker installed, be able to reach Docker Hub, and allow SSH from the GitHub Actions runner. Open port 8080 only if the service is meant to be directly reachable; otherwise put it behind a suitably configured reverse proxy or load balancer.
+
+**Runtime configuration caveat:** this workflow starts only User Service and does not pass application environment variables or provision its dependencies. User Service's default datasource URL uses `localhost:5432`; inside the container that points to the container itself, not an EC2-hosted or managed PostgreSQL server. Configure a reachable database address and credentials for the container (and ensure the database/schema are available) before treating the deployment as operational. The image uses the mutable `latest` tag, so it does not provide per-commit rollback tracking.
+
+The workflow pulls the image before stopping the currently running container. A failed pull now fails the deployment rather than silently attempting to run a cached image.
+
 ## AWS deployment
 
 See [deployment.md](deployment.md) for the Docker, ECR, and EC2 deployment steps, including image builds, runtime configuration, AWS networking, and service startup.

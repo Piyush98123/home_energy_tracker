@@ -45,9 +45,9 @@ jobs:
         username: ${{secrets.EC2_USER}}
         key: ${{secrets.EC2_SSH_KEY}}
         script: | 
+          docker pull ${{secrets.DOCKERHUB_USERNAME}}/spring-boot-home-energy-tracker:latest
           docker stop spring-boot-home-energy-tracker || true
           docker rm spring-boot-home-energy-tracker || true
-          docker pull ${{secrets.DOCKERHUB_USERNAME}}/spring-boot-home-energy-tracker:latest || true
           docker run -d --name spring-boot-home-energy-tracker -p 8080:8080 ${{secrets.DOCKERHUB_USERNAME}}/spring-boot-home-energy-tracker:latest
           
         

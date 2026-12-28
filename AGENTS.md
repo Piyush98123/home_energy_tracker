@@ -36,9 +36,22 @@
 - The compose PostgreSQL port is not the default `5432`; verify host URLs when debugging datasource connection failures.
 - Existing tests are mostly `@SpringBootTest` context-load tests. Add focused unit tests for event, DTO, repository, or service behavior rather than duplicating context checks.
 
+## GitHub Actions Docker Deployment
+
+- `.github/workflows/docker-image.yml` triggers on pushes to `main` and deploys only `user-service`; it is distinct from the seven-service ECR/Compose deployment in `deployment.md`.
+- The workflow runs `./mvnw clean package -DskipTests` with `user-service/` as its working directory. The only Maven wrapper is `user-service/mvnw`; there is no root wrapper or root Maven reactor.
+- It builds the root `Dockerfile` with `--build-arg SERVICE=user-service`; the root Dockerfile expects the built JAR under `<SERVICE>/target/`.
+- It publishes `<DOCKERHUB_USERNAME>/spring-boot-home-energy-tracker:latest` and uses the `appleboy/ssh-action` to pull and run that image on EC2, mapping port 8080.
+- Required repository Actions secrets: `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`, `EC2_HOST`, `EC2_USER`, and `EC2_SSH_KEY`. Keep credentials in GitHub Secrets; do not put them in workflow files.
+- The workflow does not pass database/runtime settings to the container. User Service defaults to `localhost:5432`, which inside a container is the container itself; configure a reachable PostgreSQL URL and credentials before relying on the EC2 deployment.
+- The image uses the mutable `latest` tag and the CI build skips tests. Update the README workflow steps and this section whenever the trigger, service, image/tag, secrets, or deployment commands change.
+
 ## Key Files
 
 - `docker-compose.yml`: local infrastructure and published ports.
+- `.github/workflows/docker-image.yml`: GitHub Actions build and single-service EC2 deployment.
+- `Dockerfile`: shared service image; requires a built JAR and `SERVICE` build argument.
+- `deployment.md`: manual seven-service AWS/ECR deployment guide.
 - `usage-service/src/main/java/com/device/usage_service/service/UsageService.java`: Kafka consumption, Flux queries, threshold scheduling, and alert publication.
 - `api-gateway/src/main/java/com/device/api_gateway/route/`: gateway routing and fallback behavior.
 - `docker/postgresql/init.sql` and `user-service/src/main/resources/db/migration/`: database initialization and schema evolution.
