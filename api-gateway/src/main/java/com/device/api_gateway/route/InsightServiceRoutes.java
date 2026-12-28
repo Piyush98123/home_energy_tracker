@@ -2,6 +2,7 @@ package com.device.api_gateway.route;
 
 import org.springframework.cloud.gateway.server.mvc.filter.CircuitBreakerFilterFunctions;
 import org.springframework.cloud.gateway.server.mvc.handler.GatewayRouterFunctions;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -19,10 +20,13 @@ import static org.springframework.cloud.gateway.server.mvc.handler.HandlerFuncti
 @Configuration
 public class InsightServiceRoutes {
 
+    @Value("${services.insight.url:http://localhost:8085}")
+    private String insightServiceUrl;
+
     @Bean
     public RouterFunction<ServerResponse> insightRoutes(){
         return route("insight-service").route(RequestPredicates.path("/api/v1/insight/**"),http())
-                .before(uri("http://localhost:8085"))
+                .before(uri(insightServiceUrl))
                 .filter(CircuitBreakerFilterFunctions.circuitBreaker("insightServiceCircuitBreaker", URI.create("forward:/insightFallbackRoute")
                 )).build();
     }
@@ -38,7 +42,7 @@ public class InsightServiceRoutes {
     public RouterFunction<ServerResponse> insightServiceApiDocsRoute(){
         return GatewayRouterFunctions.route("insight-service-api-docs")
                 .route(RequestPredicates.path("/docs/insight-service/v3/api-docs"), http())
-                .before(uri("http://localhost:8085"))
+                .before(uri(insightServiceUrl))
                 .filter(setPath("/v3/api-docs")).build();
     }
 
